@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميزان فت Pro | منظومة التغذية ومكونات الجسم</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-edition">Enterprise</span>
+        <h1 class="brand-title">ميزان فت</h1>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="date-control" aria-label="التاريخ النشط">
+          <button type="button" id="prevDayBtn" class="icon-btn" title="اليوم السابق">‹</button>
+          <input type="date" id="currentDateInput" />
+          <button type="button" id="nextDayBtn" class="icon-btn" title="اليوم التالي">›</button>
+        </div>
+        <span id="syncBadge" class="pill">محلي</span>
+        <button type="button" id="openSettingsBtn" class="icon-btn" title="الإعدادات والملف الشخصي والمزامنة">⚙</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" role="tablist" aria-label="أقسام المنصة">
+      <button type="button" class="tab-trigger is-active" data-tab="dashboard" role="tab">اليوم</button>
+      <button type="button" class="tab-trigger" data-tab="foods" role="tab">الأطعمة</button>
+      <button type="button" class="tab-trigger" data-tab="scanner" role="tab">الباركود</button>
+      <button type="button" class="tab-trigger" data-tab="body" role="tab">الجسم</button>
+      <button type="button" class="tab-trigger" data-tab="history" role="tab">السجل</button>
+    </nav>
+
+    <main id="tab-dashboard" class="view-panel is-active">
+      <section class="card">
+        <div class="card-header">
+          <h2>ملخص السعرات والماكروز</h2>
+          <span id="remainingCaloriesPill" class="pill">المتبقي: 1850</span>
+        </div>
+
+        <div class="hero-row">
+          <div>
+            <span id="consumedCalories" class="hero-number">0</span>
+            <span class="muted">/ <span id="goalCaloriesText">1850</span> سعرة</span>
+          </div>
+          <div class="muted">حرق المشي التقريبي: <strong id="burnedCaloriesText">0</strong> سعرة</div>
+        </div>
+
+        <div class="progress-track">
+          <div id="caloriesBar" class="progress-fill fill-gold"></div>
+        </div>
+
+        <div class="macros-grid">
+          <article class="macro-tile">
+            <div class="macro-meta"><span>البروتين</span><strong id="proteinStat">0 / 125غ</strong></div>
+            <div class="progress-track sm"><div id="proteinBar" class="progress-fill fill-green"></div></div>
+          </article>
+          <article class="macro-tile">
+            <div class="macro-meta"><span>الكارب</span><strong id="carbsStat">0 / 175غ</strong></div>
+            <div class="progress-track sm"><div id="carbsBar" class="progress-fill fill-blue"></div></div>
+          </article>
+          <article class="macro-tile">
+            <div class="macro-meta"><span>الدهون</span><strong id="fatStat">0 / 62غ</strong></div>
+            <div class="progress-track sm"><div id="fatBar" class="progress-fill fill-amber"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>مؤقت الصيام المتقطع</h2>
+          <span id="fastingPill" class="pill">غير نشط</span>
+        </div>
+        <div class="fasting-center">
+          <div id="fastingClock" class="fasting-clock">00:00:00</div>
+          <div id="fastingPhaseText" class="fasting-phase">الهدف: 16 ساعة صيام</div>
+        </div>
+        <div class="progress-track">
+          <div id="fastingBar" class="progress-fill fill-violet"></div>
+        </div>
+        <div class="actions-2">
+          <button type="button" id="toggleFastingBtn" class="btn btn-primary">بدء الصيام الآن</button>
+          <button type="button" id="editFastingBtn" class="btn btn-secondary">تحديد ساعات مضت</button>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header"><h2>الماء</h2></div>
+          <div class="stat-big"><span id="waterStat">0</span> <small class="muted">/ <span id="waterGoalText">2000</span> مل</small></div>
+          <div class="progress-track sm"><div id="waterBar" class="progress-fill fill-cyan"></div></div>
+          <div class="chips-wrap">
+            <button type="button" class="chip" data-water="250">+250</button>
+            <button type="button" class="chip" data-water="500">+500</button>
+            <button type="button" class="chip is-danger" data-water="-250">-250</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2>الخطوات</h2></div>
+          <div class="stat-big"><span id="stepsStat">0</span> <small class="muted">/ <span id="stepsGoalText">5000</span></small></div>
+          <div class="progress-track sm"><div id="stepsBar" class="progress-fill fill-emerald"></div></div>
+          <div class="chips-wrap">
+            <button type="button" class="chip" data-steps="1000">+1000</button>
+            <button type="button" class="chip" id="setStepsBtn">إدخال</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>وجبات اليوم</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="jumpFoodsBtn">+ إضافة وجبة</button>
+        </div>
+        <ul id="todayMealsList" class="item-list">
+          <li class="empty-state">لم تسجل أي وجبة لهذا اليوم بعد.</li>
+        </ul>
+      </section>
+    </main>
+
+    <main id="tab-foods" class="view-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2>قاعدة بيانات الأطعمة</h2>
+          <span id="foodsCountPill" class="pill">0 صنف</span>
+        </div>
+        <div class="filters-bar">
+          <input type="search" id="foodSearchInput" placeholder="ابحث باسم الصنف أو الوحدة..." />
+          <select id="foodCategorySelect">
+            <option value="all">كل التصنيفات</option>
+            <option value="protein">لحوم ودواجن وأسماك</option>
+            <option value="dairy">ألبان وأجبان وبيض</option>
+            <option value="carbs">خبز وحبوب وأرز</option>
+            <option value="legumes">بقوليات ومكسرات</option>
+            <option value="arabic">أكلات عربية ومنزلية</option>
+            <option value="sweets">سكريات وحلويات ومشروبات</option>
+            <option value="custom">أطعمتي المخصصة</option>
+          </select>
+        </div>
+        <div id="foodsList" class="foods-scroll"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2>إضافة صنف مخصص وحفظه</h2></div>
+        <form id="customFoodForm" class="form-grid">
+          <input type="text" id="cfName" placeholder="اسم الصنف (مثال: ساندويش تيركي)" required />
+          <input type="text" id="cfUnit" placeholder="الوحدة (مثال: حبة / 100غ)" required />
+          <input type="number" id="cfCal" placeholder="السعرات" step="0.1" required />
+          <input type="number" id="cfP" placeholder="البروتين (غ)" step="0.1" required />
+          <input type="number" id="cfC" placeholder="الكارب (غ)" step="0.1" required />
+          <input type="number" id="cfF" placeholder="الدهون (غ)" step="0.1" required />
+          <button type="submit" class="btn btn-primary col-span-2">حفظ وإضافة لليوم</button>
+        </form>
+      </section>
+    </main>
+
+    <main id="tab-scanner" class="view-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2>ماسح الباركود بالكاميرا</h2>
+          <span id="barcodeCachePill" class="pill">0 ممسوح</span>
+        </div>
+        <p class="muted">امسح باركود المنتج لجلب القيم الغذائية تلقائياً من Open Food Facts مع حفظه في الكاش المحلي.</p>
+        <div id="qrReader" class="scanner-viewport"></div>
+        <div class="actions-2">
+          <button type="button" id="startCamBtn" class="btn btn-primary">تشغيل الكاميرا</button>
+          <button type="button" id="stopCamBtn" class="btn btn-secondary" disabled>إيقاف الكاميرا</button>
+        </div>
+        <div class="inline-row">
+          <input type="text" id="barcodeManualInput" placeholder="أو أدخل رقم الباركود يدوياً..." />
+          <button type="button" id="lookupBarcodeBtn" class="btn btn-secondary">بحث</button>
+        </div>
+        <div id="barcodeResultPanel" class="result-box hidden"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2>المنتجات الممسوحة سابقاً (كاش سريع)</h2></div>
+        <div id="cachedBarcodesList" class="item-list">
+          <p class="empty-state">لا توجد منتجات ممسوحة محفوظة بعد.</p>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-body" class="view-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2>مؤشرات الجسم والتحليلات</h2>
+          <span id="bodyScansPill" class="pill">0 فحص</span>
+        </div>
+        <div class="kpi-4">
+          <div class="kpi-card"><span>الوزن</span><strong id="kpiWeight">-</strong><div id="kpiWeightDelta"></div></div>
+          <div class="kpi-card"><span>الدهون %</span><strong id="kpiFat">-</strong><div id="kpiFatDelta"></div></div>
+          <div class="kpi-card"><span>العضل SMM</span><strong id="kpiMuscle">-</strong><div id="kpiMuscleDelta"></div></div>
+          <div class="kpi-card"><span>الحشوية</span><strong id="kpiVisceral">-</strong><div id="kpiVisceralDelta"></div></div>
+        </div>
+        <div id="bodyInsightsBox" class="insights-banner">أدخل فحصين أو أكثر لظهور تحليل معدل التغير والمسار.</div>
+        <div class="chart-container">
+          <canvas id="bodyChartCanvas"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2>تسجيل فحص مكونات الجسم (InBody / ميزان)</h2></div>
+        <form id="bodyScanForm" class="form-grid">
+          <label>التاريخ <input type="date" id="scanDateInput" required /></label>
+          <label>الوزن (كغم) <input type="number" id="scanWeightInput" step="0.1" required /></label>
+          <label>نسبة الدهون (%) <input type="number" id="scanFatInput" step="0.1" /></label>
+          <label>العضل SMM (كغم) <input type="number" id="scanMuscleInput" step="0.1" /></label>
+          <label>الدهون الحشوية <input type="number" id="scanVisceralInput" step="1" /></label>
+          <label>ملاحظة <input type="text" id="scanNoteInput" placeholder="اختياري" /></label>
+          <button type="submit" class="btn btn-primary col-span-2">حفظ الفحص وتحديث التحليلات</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2>سجل الفحوصات</h2></div>
+        <div id="bodyScansList" class="item-list">
+          <p class="empty-state">لم يتم تسجيل أي فحوصات بعد.</p>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-history" class="view-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2>السجل التاريخي والتقارير</h2>
+          <div class="chips-wrap" style="margin-top:0;">
+            <button type="button" id="exportCsvBtn" class="chip">تصدير CSV</button>
+            <button type="button" id="printReportBtn" class="chip">طباعة / PDF</button>
+          </div>
+        </div>
+        <div id="historyList" class="item-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog" class="app-dialog">
+    <div class="dialog-inner">
+      <div class="card-header">
+        <h2>الإعدادات والحاسبة والمزامنة</h2>
+        <button type="button" id="closeSettingsBtn" class="icon-btn" title="إغلاق">✕</button>
+      </div>
+
+      <section class="dialog-section">
+        <h3>حاسبة الاحتياج التلقائية</h3>
+        <form id="calculatorForm" class="form-grid">
+          <label>الجنس
+            <select id="calcSex">
+              <option value="male">ذكر</option>
+              <option value="female">أنثى</option>
+            </select>
+          </label>
+          <label>العمر <input type="number" id="calcAge" min="14" max="90" value="21" required /></label>
+          <label>الطول (سم) <input type="number" id="calcHeight" min="120" max="230" value="174" required /></label>
+          <label>الوزن (كغم) <input type="number" id="calcWeight" min="35" max="250" step="0.1" value="85" required /></label>
+          <label class="col-span-2">مستوى النشاط والهدف
+            <select id="calcGoalMode">
+              <option value="recomp">إعادة تكوين الجسم (عجز خفيف + بروتين عالٍ)</option>
+              <option value="cut">خفض دهون أوضح (عجز سعرات متوسط)</option>
+              <option value="lean_bulk">زيادة عضلية مدروسة (فائض خفيف)</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-secondary col-span-2">احتساب وتعبئة الأهداف تلقائياً</button>
+        </form>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="dialog-section">
+        <h3>الأهداف اليومية المعتمدة</h3>
+        <form id="goalsForm" class="form-grid">
+          <label>السعرات <input type="number" id="goalCalInput" required /></label>
+          <label>البروتين (غ) <input type="number" id="goalPInput" required /></label>
+          <label>الكارب (غ) <input type="number" id="goalCInput" required /></label>
+          <label>الدهون (غ) <input type="number" id="goalFInput" required /></label>
+          <label>الماء (مل) <input type="number" id="goalWaterInput" required /></label>
+          <label>الخطوات <input type="number" id="goalStepsInput" required /></label>
+          <label>الصيام (ساعات) <input type="number" id="goalFastingInput" required /></label>
+          <button type="submit" class="btn btn-primary col-span-2">حفظ الأهداف</button>
+        </form>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="dialog-section">
+        <h3>المزامنة السحابية (Firebase Realtime DB)</h3>
+        <label class="form-grid" style="grid-template-columns:1fr; margin-bottom:8px;">
+          <span>معرّف المزامنة الخاص بك:</span>
+          <input type="text" id="cloudUserIdInput" placeholder="مثال: mizan-user-01" />
+        </label>
+        <label class="form-grid" style="grid-template-columns:1fr;">
+          <span>Firebase Config (JSON):</span>
+          <textarea id="cloudConfigInput" placeholder='{"apiKey":"...","databaseURL":"https://...firebaseio.com","projectId":"..."}'></textarea>
+        </label>
+        <div class="chips-wrap">
+          <button type="button" id="saveCloudBtn" class="chip">حفظ الإعداد</button>
+          <button type="button" id="pushCloudBtn" class="chip">رفع للسحابة</button>
+          <button type="button" id="pullCloudBtn" class="chip">سحب من السحابة</button>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="dialog-section">
+        <h3>النسخ الاحتياطي (JSON)</h3>
+        <div class="actions-2">
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary">تصدير JSON</button>
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            استيراد JSON
+            <input type="file" id="importJsonInput" accept=".json" hidden />
+          </label>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
