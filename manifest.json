@@ -1,0 +1,37 @@
+{
+  "name": "ميزان فت برو — منظومة التغذية ومكونات الجسم",
+  "short_name": "ميزان فت Pro",
+  "description": "منصة متكاملة لتتبع السعرات والماكروز، الباركود، الصيام المتقطع، الماء، الخطوات، ومكونات الجسم مع مزامنة سحابية وتصدير.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2964/2964514.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "إضافة وجبة",
+      "url": "./index.html?tab=foods",
+      "description": "الانتقال المباشر لقاعدة الأطعمة"
+    },
+    {
+      "name": "مسح باركود",
+      "url": "./index.html?tab=scanner",
+      "description": "فتح ماسح الباركود"
+    },
+    {
+      "name": "مكونات الجسم",
+      "url": "./index.html?tab=body",
+      "description": "تسجيل فحص ومراجعة الرسوم البيانية"
+    }
+  ]
+}
