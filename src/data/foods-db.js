@@ -64,6 +64,17 @@ export const DEFAULT_FOODS_DB = [
   { id: 'arabic_coffee_finjan', name: 'قهوة عربية', unit: 'فنجان (50 مل)', category: 'sweets', cal: 2, p: 0, c: 0, f: 0 }
 ];
 
+export function scaleFood(food, qty = 1) {
+  const factor = Math.max(0, Number(qty) || 0);
+  const round1 = (v) => Math.round((Number(v) || 0) * factor * 10) / 10;
+  return {
+    cal: Math.round((Number(food?.cal) || 0) * factor),
+    p: round1(food?.p),
+    c: round1(food?.c),
+    f: round1(food?.f)
+  };
+}
+
 export function filterFoods(foods, { query = '', category = 'all' } = {}) {
   const q = query.trim().toLowerCase();
   return foods.filter((item) => {
